@@ -71,6 +71,12 @@
     <Compile Include="AddUserForm.Designer.cs">
       <DependentUpon>AddUserForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Captacha.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Captacha.Designer.cs">
+      <DependentUpon>Captacha.cs</DependentUpon>
+    </Compile>
     <Compile Include="ClientModel.cs" />
     <Compile Include="Connection.cs" />
     <Compile Include="EditClass.cs" />
@@ -99,6 +105,7 @@
     <Compile Include="Form1.Designer.cs">
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
+    <Compile Include="InactivityController.cs" />
     <Compile Include="InventoryForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -160,6 +167,12 @@
     <Compile Include="ShowReports.Designer.cs">
       <DependentUpon>ShowReports.cs</DependentUpon>
     </Compile>
+    <Compile Include="SysAdmin.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="SysAdmin.Designer.cs">
+      <DependentUpon>SysAdmin.cs</DependentUpon>
+    </Compile>
     <Compile Include="UserModel.cs" />
     <Compile Include="Validation.cs" />
     <EmbeddedResource Include="AddClientForm.resx">
@@ -170,6 +183,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="AddUserForm.resx">
       <DependentUpon>AddUserForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Captacha.resx">
+      <DependentUpon>Captacha.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="EditClientForm.resx">
       <DependentUpon>EditClientForm.cs</DependentUpon>
@@ -219,6 +235,9 @@
     </EmbeddedResource>
     <EmbeddedResource Include="ShowReports.resx">
       <DependentUpon>ShowReports.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="SysAdmin.resx">
+      <DependentUpon>SysAdmin.cs</DependentUpon>
     </EmbeddedResource>
     <None Include="Properties\Settings.settings">
       <Generator>SettingsSingleFileGenerator</Generator>

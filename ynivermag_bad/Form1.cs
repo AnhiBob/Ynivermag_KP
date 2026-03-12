@@ -203,110 +203,119 @@ namespace ynivermag_bad
                 // ===== АВТОРИЗАЦИЯ =====
                 try
                 {
-                    using (MySqlConnection con = new MySqlConnection(_connection))
+                    if (Login.Text == "SysAdmin" || Password.Text == "SysAdmin")
                     {
-                        con.Open();
+                        SysAdmin sysAdmin = new SysAdmin();
+                        sysAdmin.Show();
+                        this.Hide();
+                    }
+                    else
+                    {
+                        using (MySqlConnection con = new MySqlConnection(_connection))
+                        {
+                            con.Open();
 
-                        // Хеширование введенного пароля для сравнения с хранящимся в БД
-                        string passwordHash = MySQLHelper.GetHash(Password.Text);
+                            // Хеширование введенного пароля для сравнения с хранящимся в БД
+                            string passwordHash = MySQLHelper.GetHash(Password.Text);
 
-                        // Проверка наличия активного пользователя с указанными логином и паролем
-                        string query = @"SELECT COUNT(*) FROM user 
+                            // Проверка наличия активного пользователя с указанными логином и паролем
+                            string query = @"SELECT COUNT(*) FROM user 
                                WHERE username = @login 
                                AND password_hash = @passwordHash 
                                AND isActive = 1";
 
-                        MySqlCommand cmd = new MySqlCommand(query, con);
-                        cmd.Parameters.AddWithValue("@login", Login.Text);
-                        cmd.Parameters.AddWithValue("@passwordHash", passwordHash);
+                            MySqlCommand cmd = new MySqlCommand(query, con);
+                            cmd.Parameters.AddWithValue("@login", Login.Text);
+                            cmd.Parameters.AddWithValue("@passwordHash", passwordHash);
 
-                        int count = Convert.ToInt32(cmd.ExecuteScalar());
+                            int count = Convert.ToInt32(cmd.ExecuteScalar());
 
-                        if (count > 0)
-                        {
-                            // Пользователь найден и активен - получаем его роль и ФИО
-                            var role = MySQLHelper.GetRoleName(Login.Text, passwordHash);
-                            string FIO = MySQLHelper.GetLastNameWithInitials(Login.Text, passwordHash);
-
-                            if (role != null && FIO != null)
+                            if (count > 0)
                             {
-                                // Перенаправление на соответствующую форму в зависимости от роли
-                                switch (role)
+                                // Пользователь найден и активен - получаем его роль и ФИО
+                                var role = MySQLHelper.GetRoleName(Login.Text, passwordHash);
+                                string FIO = MySQLHelper.GetLastNameWithInitials(Login.Text, passwordHash);
+
+                                if (role != null && FIO != null)
                                 {
-                                    case "Администратор":
-                                        {
-                                            MenuAdminForm admin = new MenuAdminForm(FIO, Login.Text);
-                                            admin.Show();
-                                            this.Hide();
+                                    // Перенаправление на соответствующую форму в зависимости от роли
+                                    switch (role)
+                                    {
+                                        case "Администратор":
+                                            {
+                                                MenuAdminForm admin = new MenuAdminForm(FIO, Login.Text);
+                                                admin.Show();
+                                                this.Hide();
+                                                break;
+                                            }
+                                        case "Продавец":
+                                            {
+                                                MenuSellerForm seller = new MenuSellerForm(FIO);
+                                                seller.Show();
+                                                this.Hide();
+                                                break;
+                                            }
+                                        case "Товаровед":
+                                            {
+                                                MenuTovarovedForm menu = new MenuTovarovedForm(FIO, Login.Text);
+                                                menu.Show();
+                                                this.Hide();
+                                                break;
+                                            }
+                                        default:
+                                            MessageBox.Show($"Роль '{role}' не поддерживается", "Ошибка",
+                                                MessageBoxButtons.OK, MessageBoxIcon.Error);
                                             break;
-                                        }
-                                    case "Продавец":
-                                        {
-                                            MenuSellerForm seller = new MenuSellerForm(FIO);
-                                            seller.Show();
-                                            this.Hide();
-                                            break;
-                                        }
-                                    case "Товаровед":
-                                        {
-                                            MenuTovarovedForm menu = new MenuTovarovedForm(FIO, Login.Text);
-                                            menu.Show();
-                                            this.Hide();
-                                            break;
-                                        }
-                                    default:
-                                        MessageBox.Show($"Роль '{role}' не поддерживается", "Ошибка",
-                                            MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                        break;
+                                    }
+                                }
+                                else
+                                {
+                                    MessageBox.Show("Ошибка получения данных пользователя", "Ошибка",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    Login.Text = "";
+                                    Password.Text = "";
                                 }
                             }
                             else
                             {
-                                MessageBox.Show("Ошибка получения данных пользователя", "Ошибка",
-                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                Login.Text = "";
-                                Password.Text = "";
-                            }
-                        }
-                        else
-                        {
-                            // Проверка на неактивного пользователя (учетная запись отключена)
-                            string checkInactiveQuery = @"SELECT COUNT(*) FROM user 
+                                // Проверка на неактивного пользователя (учетная запись отключена)
+                                string checkInactiveQuery = @"SELECT COUNT(*) FROM user 
                                                  WHERE username = @login 
                                                  AND password_hash = @passwordHash 
                                                  AND isActive = 0";
 
-                            MySqlCommand checkCmd = new MySqlCommand(checkInactiveQuery, con);
-                            checkCmd.Parameters.AddWithValue("@login", Login.Text);
-                            checkCmd.Parameters.AddWithValue("@passwordHash", passwordHash);
+                                MySqlCommand checkCmd = new MySqlCommand(checkInactiveQuery, con);
+                                checkCmd.Parameters.AddWithValue("@login", Login.Text);
+                                checkCmd.Parameters.AddWithValue("@passwordHash", passwordHash);
 
-                            int inactiveCount = Convert.ToInt32(checkCmd.ExecuteScalar());
+                                int inactiveCount = Convert.ToInt32(checkCmd.ExecuteScalar());
 
-                            if (inactiveCount > 0)
-                            {
-                                // Пользователь существует, но его учетная запись отключена
-                                MessageBox.Show("Ваша учетная запись отключена. Обратитесь к администратору.",
-                                              "Доступ запрещен",
-                                              MessageBoxButtons.OK,
-                                              MessageBoxIcon.Warning);
+                                if (inactiveCount > 0)
+                                {
+                                    // Пользователь существует, но его учетная запись отключена
+                                    MessageBox.Show("Ваша учетная запись отключена. Обратитесь к администратору.",
+                                                  "Доступ запрещен",
+                                                  MessageBoxButtons.OK,
+                                                  MessageBoxIcon.Warning);
+                                }
+                                else
+                                {
+                                    // Неверный логин или пароль
+                                    MessageBox.Show("Неверный логин или пароль", "Ошибка авторизации",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    Captcha captcha = new Captcha();
+                                    captcha.Show();
+                                    this.Hide();
+                                }
+
+                                // Очистка полей ввода для повторной попытки
+                                Login.Text = "";
+                                Password.Text = "";
+                                Login.Focus();
                             }
-                            else
-                            {
-                                // Неверный логин или пароль
-                                MessageBox.Show("Неверный логин или пароль", "Ошибка авторизации",
-                                    MessageBoxButtons.OK, MessageBoxIcon.Error);
-                                Captcha captcha = new Captcha();
-                                captcha.Show();
-                                this.Hide();
-                            }
 
-                            // Очистка полей ввода для повторной попытки
-                            Login.Text = "";
-                            Password.Text = "";
-                            Login.Focus();
+                            con.Close();
                         }
-
-                        con.Close();
                     }
                 }
                 catch (Exception ex)
