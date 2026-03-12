@@ -34,7 +34,7 @@
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(381, 465);
+            this.ClientSize = new System.Drawing.Size(449, 564);
             this.Name = "Captacha";
             this.Text = "Captacha";
             this.ResumeLayout(false);
