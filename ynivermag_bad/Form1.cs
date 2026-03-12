@@ -271,6 +271,9 @@ namespace ynivermag_bad
                                 // Неверный логин или пароль
                                 MessageBox.Show("Неверный логин или пароль", "Ошибка авторизации",
                                     MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                Captcha captcha = new Captcha();
+                                captcha.Show();
+                                this.Hide();
                             }
 
                             // Очистка полей ввода для повторной попытки
